@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MPI Perbandingan Trigonometri</title>
+<style>
+:root{--ink:#14305c;--d:#c2410c;--s:#0f766e;--m:#6d28d9;--line:#c9d6ea}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#f7faff linear-gradient(#e3ecf9 1px,transparent 1px) 0 0/24px 24px}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:2rem;line-height:1.2;margin:.3em 0}h2{font-size:1.35rem;margin:.4em 0}
+.box{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+button,select{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid #f59e0b}
+button:disabled{opacity:.4;cursor:default}
+.p,.on{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.grid button{text-align:left;padding:16px;min-height:100px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.fb{border-left:6px solid;border-radius:6px;padding:8px 12px;margin:10px 0}
+.ok{background:#e7f6ec;border-color:#15803d}.no{background:#fff1e6;border-color:var(--d)}
+.d{color:var(--d);font-weight:bold}.s{color:var(--s);font-weight:bold}.m{color:var(--m);font-weight:bold}
+svg{display:block;width:100%;max-width:360px;margin:auto}
+svg line{stroke-width:6;stroke-linecap:round}svg .hit{stroke:transparent;stroke-width:34;cursor:pointer}
+svg text{font-size:16px;fill:var(--ink)}
+.frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 4px}.frac i{display:block;font-style:normal;padding:0 6px}.frac i+i{border-top:2px solid}
+textarea{width:100%;min-height:90px;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const nama=['Sisi segitiga siku-siku','Sin, cos, dan tan','Langkah menyelesaikan soal','Cosec, sec, dan cot'];
+const S={page:'cover',sub:0,tujuan:false,done:[0,0,0,0],ans:[null,null,null],ref:[0,0,0,0],note:'',
+sudut:'A',sisi:null,found:[],match:['','',''],mfb:null,order:[3,0,4,1,2],ofb:null,tf:[null,null,null]};
+const f=(a,b)=>`<span class="frac"><i>${a}</i><i>${b}</i></span>`;
+const fb=(ok,t)=>`<div class="fb ${ok?'ok':'no'}" role="status"><b>${ok?'Benar.':'Belum tepat.'}</b> ${t}</div>`;
+const btn=(t,a,c='',x='')=>`<button class="${c}" onclick="${a}" ${x}>${t}</button>`;
+const back=i=>btn('Tinjau ulang: '+nama[i],`openSub(${i})`);
+function go(p){S.page=p;if(p==='tujuan')S.tujuan=true;render();scrollTo(0,0)}
+function openSub(i){S.sub=i;go('materi')}
+
+const peran=k=>k==='AC'?'m':(k==='BC')===(S.sudut==='A')?'d':'s';
+const namaPeran={m:'miring (hipotenusa)',d:'depan',s:'samping'};
+const warna={m:'#6d28d9',d:'#c2410c',s:'#0f766e'};
+function tri(click){
+ const L={AB:[40,210,300,210],BC:[300,210,300,30],AC:[40,210,300,30]};
+ let h='<svg viewBox="0 0 340 240" role="img" aria-label="Segitiga ABC siku-siku di B"><path d="M282 210v-18h18" fill="none" stroke="#14305c"/>';
+ for(const k in L){const [a,b,c,d]=L[k],p=`x1="${a}" y1="${b}" x2="${c}" y2="${d}"`;
+  const col=!click||S.found.includes(S.sudut+k)?warna[peran(k)]:'#64748b';
+  h+=`<line ${p} stroke="${col}"/>`+(click?`<line class="hit" ${p} onclick="pilihSisi('${k}')"/>`:'')}
+ const t=S.sudut==='A'?'<text x="78" y="202">θ</text>':'<text x="280" y="72">θ</text>';
+ return h+t+'<text x="18" y="226">A</text><text x="308" y="226">B</text><text x="308" y="28">C</text></svg>'}
+function pilihSisi(k){S.sisi=k;const key=S.sudut+k;if(!S.found.includes(key))S.found.push(key);if(S.found.length===6)S.done[0]=1;render()}
+
+function sub1(){const r=S.sisi&&peran(S.sisi);
+return `<p>Nama sisi bergantung pada sudut acuan θ. <span class="m">Miring</span> selalu di hadapan sudut siku-siku, <span class="d">depan</span> berada di hadapan θ, dan <span class="s">samping</span> menempel pada θ (selain sisi miring).</p>
+<p><b>Eksplorasi:</b> pilih sudut acuan, lalu ketuk setiap sisi. Sebelum mengetuk, tebak dulu namanya. Temukan 3 sisi untuk sudut A dan 3 sisi untuk sudut C.</p>
+<div class="row">Sudut acuan:${['A','C'].map(a=>btn('Sudut '+a,`S.sudut='${a}';S.sisi=null;render()`,S.sudut===a?'on':'')).join('')}</div>
+${tri(true)}<div class="row">${['AB','BC','AC'].map(k=>btn('Sisi '+k,`pilihSisi('${k}')`)).join('')}</div>
+${r?`<div class="fb ok" role="status">Terhadap sudut ${S.sudut}, <b>${S.sisi}</b> adalah sisi <b class="${r}">${namaPeran[r]}</b> karena ${r==='m'?'berhadapan dengan sudut siku-siku B':r==='d'?'berhadapan dengan sudut '+S.sudut:'menempel pada sudut '+S.sudut+' dan bukan sisi miring'}.</div>`:''}
+<p>Sisi ditemukan: ${S.found.length} dari 6.</p>`}
+
+const benar=['de/mi','sa/mi','de/sa'],fn=['sin θ','cos θ','tan θ'];
+function sub2(){const o={'sa/mi':'samping / miring','de/sa':'depan / samping','de/mi':'depan / miring','mi/de':'miring / depan'};
+return `<p>Perbandingan trigonometri adalah perbandingan panjang dua sisi segitiga siku-siku terhadap sudut θ. Untuk sudut yang sama, nilainya tetap walaupun segitiganya diperbesar. Cara mengingat: <b>sin-demi, cos-sami, tan-desa</b>.</p>
+${(S.sudut='A',tri(false))}<p><b>Jodohkan</b> setiap perbandingan dengan rumusnya.</p>
+${fn.map((n,i)=>`<div class="row"><b style="width:60px">${n}</b><select aria-label="Rumus ${n}" onchange="S.match[${i}]=this.value;S.mfb=null;render()"><option value="">Pilih rumus</option>${Object.keys(o).map(k=>`<option value="${k}" ${S.match[i]===k?'selected':''}>${o[k]}</option>`).join('')}</select>${S.mfb?`<span>${S.match[i]===benar[i]?'✔ tepat':'✘ periksa lagi'}</span>`:''}</div>`).join('')}
+${btn('Periksa pasangan','cekMatch()','p',S.match.includes('')?'disabled':'')}
+${S.mfb?fb(S.done[1],S.done[1]?`sin membandingkan depan dengan miring, cos samping dengan miring, tan depan dengan samping. Contoh: BC = 3, AB = 4, AC = 5 memberi sin A = ${f(3,5)}, cos A = ${f(4,5)}, tan A = ${f(3,4)}.`:'Ingat sin-demi, cos-sami, tan-desa. Huruf kedua dan ketiga menunjukkan sisi pembilang dan penyebut.'):''}`}
+function cekMatch(){S.mfb=1;S.done[1]=+benar.every((v,i)=>S.match[i]===v);render()}
+
+const langkah=['Tulis yang diketahui: AB = 8, BC = 6, siku-siku di B','Hitung sisi miring: AC = √(8² + 6²) = 10','Tulis rumus: sin A = depan / miring = BC / AC','Substitusikan: sin A = 6 / 10','Sederhanakan: sin A = 3/5'];
+function sub3(){return `<p><b>Contoh soal:</b> segitiga ABC siku-siku di B, AB = 8 cm dan BC = 6 cm. Tentukan sin A.</p><p>Jika satu sisi belum diketahui, gunakan Pythagoras: <span class="m">miring²</span> = <span class="d">depan²</span> + <span class="s">samping²</span>.</p>
+<p><b>Susun langkah penyelesaian</b> dengan tombol naik dan turun.</p>
+${S.order.map((v,i)=>`<div class="box row" style="flex-wrap:nowrap"><span style="flex:1">${langkah[v]}</span>${btn('▲',`geser(${i},-1)`,'',`aria-label="Naikkan" ${i?'':'disabled'}`)}${btn('▼',`geser(${i},1)`,'',`aria-label="Turunkan" ${i<4?'':'disabled'}`)}</div>`).join('')}
+${btn('Periksa urutan','cekUrut()','p')}
+${S.ofb!==null?fb(S.done[2],S.done[2]?'Data dicatat, sisi yang belum ada dicari, rumus diterapkan, lalu hasilnya disederhanakan. Langkah rumus boleh ditulis sebelum menghitung AC.':`Langkah ke-${S.ofb} belum pas. Mulai dari yang diketahui. Angka baru bisa disubstitusi setelah AC dihitung dan rumus ditulis.`):''}`}
+function geser(i,d){const o=S.order;[o[i],o[i+d]]=[o[i+d],o[i]];S.ofb=null;render()}
+function cekUrut(){const k=S.order.join('');S.done[2]=+(k==='01234'||k==='02134');S.ofb=S.order.findIndex((v,i)=>v!==i)+1;render()}
+
+const tf=[['cosec θ adalah kebalikan dari sin θ.',true,'cosec θ = 1/sin θ = miring/depan.'],['sec θ adalah kebalikan dari sin θ.',false,'sec θ kebalikan cos θ, yaitu miring/samping.'],['Jika tan θ = 3/4, maka cot θ = 4/3.',true,'cot θ = 1/tan θ = samping/depan.']];
+function sub4(){return `<p>Tiga perbandingan lainnya adalah kebalikan dari sin, cos, dan tan:</p><div class="box">cosec θ = ${f('miring','depan')} &nbsp; sec θ = ${f('miring','samping')} &nbsp; cot θ = ${f('samping','depan')}</div>
+<p><b>Contoh:</b> jika sin θ = ${f(5,13)}, maka cosec θ = ${f(13,5)}.</p><p><b>Benar atau salah?</b></p>
+${tf.map((q,i)=>`<div class="box">${q[0]}<div class="row">${[true,false].map(v=>btn(v?'Benar':'Salah',`jawabTF(${i},${v})`,S.tf[i]===v?'on':'')).join('')}</div>${S.tf[i]!==null?fb(S.tf[i]===q[1],q[2]):''}</div>`).join('')}`}
+function jawabTF(i,v){S.tf[i]=v;S.done[3]=+tf.every((q,j)=>S.tf[j]===q[1]);render()}
+
+const soal=[
+{sub:2,q:'Tangga sepanjang 5 m bersandar pada dinding tegak. Ujung bawahnya berjarak 3 m dari dinding. Jika θ sudut antara tangga dan lantai, berapa sin θ?',o:['3/5','4/5','4/3','5/4'],k:1,
+w:['3/5 adalah cos θ, karena 3 m adalah sisi samping.','Tinggi dinding = √(5² − 3²) = 4 m (depan). Jadi sin θ = 4/5.','4/3 adalah tan θ (depan/samping).','5/4 adalah cosec θ. Posisi pembilang dan penyebutnya terbalik.']},
+{sub:1,q:'Jalur landai kursi roda naik setinggi 5 dm dengan jarak mendatar 12 dm. Berapa cos sudut kemiringannya?',o:['5/13','12/13','5/12','13/12'],k:1,
+w:['5/13 adalah sin θ (depan/miring).','Miring = √(5² + 12²) = 13, sehingga cos θ = samping/miring = 12/13.','5/12 adalah tan θ.','13/12 adalah sec θ, kebalikan dari cos θ.']},
+{sub:3,q:'Seorang perancang atap membuat kemiringan dengan tan θ = 3/4. Ia memerlukan perbandingan panjang rangka miring terhadap alas mendatar (sec θ). Nilainya …',o:['4/5','5/3','5/4','4/3'],k:2,
+w:['4/5 adalah cos θ. sec θ adalah kebalikannya.','5/3 adalah cosec θ (miring/depan).','Depan 3, samping 4, miring 5. sec θ = miring/samping = 5/4.','4/3 adalah cot θ (samping/depan).']}];
+function latihan(){return `<h2>Latihan soal</h2><p>Gambarlah segitiganya di kertas sebelum memilih. Kamu boleh mengubah jawaban setelah membaca penjelasan.</p>
+${soal.map((s,i)=>{const a=S.ans[i];return `<div class="box"><b>Kasus ${i+1}.</b> ${s.q}${s.o.map((o,j)=>btn(o,`S.ans[${i}]=${j};render()`,'opt'+(a===j?' on':''))).join('')}${a!==null?fb(a===s.k,s.w[a])+(a!==s.k?back(s.sub):''):''}</div>`}).join('')}
+${btn('Lanjut ke refleksi',"go('refleksi')",'p')}`}
+
+const perlu=i=>S.ref[i]===2||soal.some((s,j)=>s.sub===i&&S.ans[j]!==null&&S.ans[j]!==s.k);
+function refleksi(){const list=[0,1,2,3].filter(perlu);
+return `<h2>Refleksi pembelajaran</h2><p>Nilai pemahamanmu dengan jujur pada setiap submateri.</p>
+${nama.map((n,i)=>`<div class="box"><b>${n}</b><div class="row">${btn('Sudah paham',`S.ref[${i}]=1;render()`,S.ref[i]===1?'on':'')}${btn('Perlu diulang',`S.ref[${i}]=2;render()`,S.ref[i]===2?'on':'')}</div></div>`).join('')}
+<label for="c"><b>Catatan singkat:</b> bagian mana yang masih membingungkan?</label><textarea id="c" oninput="S.note=this.value">${S.note.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
+<div class="box"><b>Rekomendasi</b>${list.length?'<p>Pelajari lagi bagian berikut (berdasarkan pilihanmu dan jawaban latihan):</p><div class="row">'+list.map(back).join('')+'</div>':S.ref.every(r=>r===1)?'<p>Kamu menyatakan sudah paham semua bagian. Coba jelaskan sin, cos, dan tan kepada temanmu dengan contoh segitiga buatanmu sendiri.</p>':'<p>Lengkapi penilaian di atas untuk melihat rekomendasi.</p>'}</div>`}
+
+function materi(){const i=S.sub;return `<div class="row">${nama.map((n,j)=>btn((j+1)+(S.done[j]?' ✔':''),`openSub(${j})`,i===j?'on':'',`aria-label="${n}"`)).join('')}</div>
+<h2>${i+1}. ${nama[i]}</h2><div class="box">${[sub1,sub2,sub3,sub4][i]()}</div>
+${S.done[i]?'':'<p>Selesaikan aktivitas dengan tepat untuk melanjutkan.</p>'}
+<div class="row">${i?btn('Sebelumnya',`openSub(${i-1})`):''}${btn(i<3?'Lanjut submateri':'Lanjut ke latihan',i<3?`openSub(${i+1})`:"go('latihan')",'p',S.done[i]?'':'disabled')}</div>`}
+
+function render(){const P=S.page;let h;
+if(P==='cover')h=`<div class="box" style="text-align:center;margin-top:5vh"><h1>Perbandingan Trigonometri</h1>${(S.sudut='A',tri(false))}<p>Matematika · Fase E / Kelas X</p><p>Pengembang: Hadikotul Husna, S.Pd. / Guru SMANDAKS</p>${btn('Mulai Pembelajaran',"go('menu')",'p')}</div>`;
+else if(P==='menu'){const c=[['tujuan','Tujuan Pembelajaran',S.tujuan?'Sudah dibaca':'Belum dibaca'],['materi','Materi Lengkap',S.done.filter(x=>x).length+' dari 4 submateri selesai'],['latihan','Latihan Soal',soal.filter((s,i)=>S.ans[i]===s.k).length+' dari 3 kasus terselesaikan'],['refleksi','Refleksi Pembelajaran',S.ref.filter(x=>x).length+' dari 4 submateri dinilai']];
+h=`<h2>Menu pembelajaran</h2><p>Ikuti dari Tujuan sampai Refleksi.</p><div class="grid">${c.map(x=>btn(`<b>${x[1]}</b><br>${x[2]}`,`go('${x[0]}')`)).join('')}</div>`}
+else{h=btn('Kembali ke menu',"go('menu')");
+h+=P==='materi'?materi():P==='latihan'?latihan():P==='refleksi'?refleksi():`<h2>Tujuan pembelajaran</h2><div class="box"><p>Murid dapat menentukan perbandingan trigonometri.</p><p>Setelah belajar, kamu mampu:</p><ul><li>menentukan sisi depan, samping, dan miring terhadap suatu sudut;</li><li>menentukan nilai sin, cos, tan, cosec, sec, dan cot;</li><li>menerapkannya pada masalah sehari-hari.</li></ul></div><h2>Alur eksplorasi</h2><ol class="box">${nama.map(n=>`<li>${n}</li>`).join('')}<li>Latihan studi kasus</li><li>Refleksi</li></ol>${btn('Mulai materi','openSub(0)','p')}`}
+app.innerHTML=h}
+render();
+</script>
+</body>
+</html>
